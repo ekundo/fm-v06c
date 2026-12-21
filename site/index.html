@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ru" data-build="dev">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>File Manager 0.9-beta для Вектора-06Ц</title>
+<meta name="description" content="File Manager: файловый менеджер для Вектора-06Ц под МикроДОС T-72 и RDS 3.10. Бета, работает в браузере.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=PT+Mono&display=swap">
+<style>
+/* корпус Вектора-06Ц: бежевый пластик, тёмные клавиши, экран телевизора */
+:root {
+  --room: #16130f; --plastic: #d8cfbb; --plastic-dark: #b9ae96; --key: #2a2623; --key-top: #3a3531;
+  --key-ink: #efe8d6; --red-key: #9e2f22; --text: #e6dcc4; --dim: #9d9481; --amber: #f0b23e;
+}
+* { box-sizing: border-box; }
+html { background: var(--room); }
+body { margin: 0; color: var(--text); background: var(--room); font: 16px/1.55 "PT Mono", ui-monospace, monospace; }
+.wrap { max-width: 980px; margin: 0 auto; padding: 28px 16px 48px; }
+h1 { font: 22px/1.4 "Press Start 2P", monospace; margin: 0 0 4px; color: var(--amber); letter-spacing: 1px; }
+.sub { color: var(--dim); margin: 0 0 16px; }
+.beta { border: 2px solid var(--amber); border-radius: 6px; padding: 10px 14px; margin: 0 0 20px; background: #2a2114; }
+.beta b { color: var(--amber); font: 11px/1.8 "Press Start 2P", monospace; display: block; margin-bottom: 4px; }
+.beta p { margin: 0; max-width: none; }
+.case { background: linear-gradient(var(--plastic), var(--plastic-dark)); border-radius: 10px; padding: 18px 18px 14px;
+  box-shadow: 0 1px 0 #fff4 inset, 0 12px 30px #000a; }
+.tv { background: #000; border-radius: 4px; box-shadow: 0 0 0 3px #4a4438, 0 0 0 5px #8d846f; display: flex; justify-content: center; }
+.case:fullscreen { border-radius: 0; display: flex; flex-direction: column; justify-content: center; padding: 12px; }
+.case:fullscreen .tv { flex: 1; min-height: 0; align-items: center; }
+canvas { width: 100%; aspect-ratio: 4 / 3; image-rendering: pixelated; display: block; outline: none; touch-action: none; -webkit-user-select: none; user-select: none; }
+.case.pseudo-full { position: fixed; inset: 0; z-index: 10; border-radius: 0; display: flex; flex-direction: column; justify-content: center; padding: 8px; }
+.case.pseudo-full .tv { flex: 1; min-height: 0; align-items: center; }
+.case.pseudo-full canvas, .case:fullscreen canvas { width: auto; height: 100%; max-width: 100%; }
+canvas.mouse { cursor: none; }
+.keys { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 14px; }
+.keys button { font: 10px "Press Start 2P", monospace; color: var(--key-ink); background: linear-gradient(var(--key-top), var(--key));
+  border: 0; border-radius: 4px; padding: 10px 12px 9px; box-shadow: 0 3px 0 #000, 0 0 0 1px #000; cursor: pointer; }
+.keys button:active { transform: translateY(2px); box-shadow: 0 1px 0 #000, 0 0 0 1px #000; }
+.keys button.red { background: linear-gradient(#b8402f, var(--red-key)); }
+.keys button:focus-visible, canvas:focus-visible, a:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+.vol { display: flex; align-items: center; gap: 8px; color: #3b352c; font: 10px "Press Start 2P", monospace; }
+.vol input { accent-color: #3b352c; width: 110px; }
+.lamp { display: flex; align-items: center; gap: 6px; color: #3b352c; font: 10px "Press Start 2P", monospace; margin-left: auto; }
+.lamp i { width: 10px; height: 10px; border-radius: 50%; background: #5a2a22; box-shadow: inset 0 1px 2px #000; }
+.lamp.on i { background: #ff4a2e; box-shadow: 0 0 8px #ff4a2e; }
+#status { margin: 14px 0 0; color: var(--dim); min-height: 1.5em; }
+.text { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 30px; }
+@media (max-width: 720px) { .text { grid-template-columns: 1fr; } .lamp { margin-left: 0; } .wrap { padding: 14px 8px 32px; } .case { padding: 8px 8px 10px; border-radius: 6px; } .keys { gap: 8px; } .keys button { padding: 9px 9px 8px; } }
+h2 { font: 12px/1.6 "Press Start 2P", monospace; color: var(--amber); margin: 0 0 12px; }
+h2.more { margin-top: 26px; }
+p { margin: 0 0 10px; max-width: 62ch; }
+dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; }
+dt { color: var(--amber); }
+dd { margin: 0; }
+ul { margin: 0 0 10px; padding-left: 20px; }
+a { color: var(--text); text-decoration-color: var(--amber); text-underline-offset: 3px; }
+a:hover { color: var(--amber); }
+.dl a { margin-right: 14px; white-space: nowrap; }
+footer { margin-top: 36px; color: var(--dim); font-size: 14px; }
+footer li { margin-bottom: 4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>FILE MANAGER 0.9-beta</h1>
+  <p class="sub">файловый менеджер для Вектора-06Ц под МикроДОС T-72 и RDS 3.10. Е. Кундо, 2026.</p>
+
+  <div class="beta">
+    <b>БЕТА</b>
+    <p>Программа новая и ещё не обкатана. FM копирует, удаляет и переписывает файлы и дискеты целиком, и ошибка в таком месте
+    может испортить данные. Прежде чем работать с FM на своих дисках, сделайте резервные копии: дискеты скопируйте, образы
+    с винчестера ComboLite перепишите на компьютер. Здесь, в браузере, бояться нечего: каждый заход начинается с чистых образов.</p>
+  </div>
+
+  <div class="case">
+    <div class="tv"><canvas id="screen" tabindex="0" width="576" height="288"></canvas></div>
+    <div class="keys">
+      <button id="ar2" title="АР2 (Esc): выйти из функции, очистить командную строку">АР2</button>
+      <button id="pause">ПАУЗА</button>
+      <button id="reset" class="red" title="Всё заново: чистые образы дисков">СБР</button>
+      <button id="full">ЭКРАН</button>
+      <button id="shot">СНИМОК</button>
+      <label class="vol">ГРОМК <input id="vol" type="range" min="0" max="200" value="100"></label>
+      <span class="lamp" id="ruslat"><i></i>РУС</span>
+    </div>
+  </div>
+  <p id="status">…</p>
+
+  <div class="text">
+    <div>
+      <h2>Клавиши</h2>
+      <dl>
+        <dt>Esc</dt><dd>АР2. Во весь экран Safari и Firefox забирают Esc себе, там есть кнопка АР2</dd>
+        <dt>Shift</dt><dd>СС</dd>
+        <dt>Ctrl</dt><dd>УС</dd>
+        <dt>Enter</dt><dd>ВК</dd>
+        <dt>Alt</dt><dd>ПС</dd>
+        <dt>Cmd/Win, F6</dt><dd>РУС/ЛАТ</dd>
+        <dt>F1 - F5</dt><dd>Ф1 - Ф5 (на маке с Fn)</dd>
+        <dt>Tab</dt><dd>ТАБ</dd>
+        <dt>Backspace</dt><dd>ЗБ</dd>
+        <dt>End</dt><dd>СТР</dd>
+        <dt>Home</dt><dd>стрелка вверх-влево</dd>
+        <dt>мышь</dt><dd>левая кнопка ставит курсор, двойной щелчок как ВК, правая отмечает файл</dd>
+      </dl>
+      <p style="margin-top:14px">Функции FM висят на цифрах, как у CO: «7» сменить диск, «5» копировать, «8» удалить.
+      Полная справка FM открывается клавишей «1» в самом FM.</p>
+      <p>Звук включится после первого щелчка по экрану. СБР начинает всё заново с чистых образов.</p>
+    </div>
+    <div>
+      <h2>Что в машине</h2>
+      <ul>
+        <li>МикроДОС T-72, сборка hx (всё оборудование);</li>
+        <li>квазидиск C: с FM, FM стартует сам;</li>
+        <li>второй квазидиск D:, пустой;</li>
+        <li>винчестер ComboLite на 5 дискет с метками. T-72 hx при старте ставит на A: дискету винчестера 0001, на B: 0005;
+          строка «..» на A: или B: открывает список дискет;</li>
+        <li>дисковод A: с дискетой выпуска FM, B: с пустой дискетой: в списке дискет это строка 0000 «Дисковод»;</li>
+        <li>плата ComboLite rev5: блиттер (FM рисует им экран), виртуальный дисковод, мышь.</li>
+      </ul>
+      <p class="dl">Образы дисков в нынешнем виде:
+        <a href="#" data-img="c">C:</a><a href="#" data-img="d">D:</a><a href="#" data-img="a">A:</a><a href="#" data-img="b">B:</a><a href="#" data-img="h">винчестер</a></p>
+
+      <h2 class="more">Нашли ошибку</h2>
+      <p>Напишите, что делали и что увидели, и приложите снимок экрана (кнопка СНИМОК), а если дело в файлах, то и образ диска.</p>
+      <p><a class="issue" href="https://github.com/ekundo/fm-v06c/issues/new" target="_blank" rel="noopener">Сообщить об ошибке</a> на GitHub
+        (версия сборки подставится сама).</p>
+    </div>
+  </div>
+
+  <footer>
+    <p>Исходники и лицензии:</p>
+    <ul>
+      <li>File Manager: Е. Кундо, 2026, MIT. Повторяет поведение CO v2.0 (С. М. Шишатский, Харьков, 1993), кода CO в нём нет.</li>
+      <li><a href="https://github.com/ImproverX/MDOS_T-72" target="_blank" rel="noopener">МикроДОС T-72</a>: ImproverX, GPLv3.</li>
+      <li>RDS 3.10: В. А. Вьюнов, 1994-1997, модификация Improver от 27.02.2026. На дискете A: лежит как RDS.COM.</li>
+      <li>Софт на дисках (MEDIT, SID, RUND, KOD, SYSGEN, GO, SAVE*.COM, HDIR) взят из выпуска
+        <a href="https://github.com/ekundo/co-t72" target="_blank" rel="noopener">CO под T-72</a> как есть, права у авторов.</li>
+      <li>Эмулятор <a href="https://github.com/svofski/vector06sdl" target="_blank" rel="noopener">v06x</a> Вячеслава Славинского,
+        <a href="https://github.com/ekundo/vector06sdl/tree/blit" target="_blank" rel="noopener">форк</a> с винчестером, вторым квазидиском,
+        мышью KTSerg и платой ComboLite, собранный в WebAssembly.</li>
+    </ul>
+    <p>Сборка <span id="build"></span>.</p>
+  </footer>
+</div>
+<script src="v06x.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
