@@ -76,7 +76,7 @@ async function startAudio() {
   node.port.onmessage = (e) => { queued = sent - e.data; audioAlive = performance.now(); pump(); };
   const g = actx.createGain(); g.gain.value = volume; node.connect(g).connect(actx.destination);
   node._gain = g;
-  if (statusEl.textContent.startsWith('Щёлкните')) say('');
+  if (statusEl.textContent.startsWith('Щелкните')) say('');
 }
 
 // ---- кадр ----
@@ -92,7 +92,7 @@ function frame() {
 }
 
 let last = 0, acc = 0, drawn = 0;
-// звук включён: кадры гонит он, в кольце держим 4-6 кадров (80-120 мс)
+// звук включен: кадры гонит он, в кольце держим 4-6 кадров (80-120 мс)
 const LOW = PER_FRAME * 4, HIGH = PER_FRAME * 6;
 function pump() {
   if (!running || paused) return;
@@ -240,7 +240,7 @@ async function boot() {
   M._v_reset(0);
   running = true;
   requestAnimationFrame(loop);
-  say(actx ? '' : 'Щёлкните по экрану, чтобы включить звук.');
+  say(actx ? '' : 'Щелкните по экрану, чтобы включить звук.');
 }
 
 $('reset').onclick = () => { location.reload(); };
@@ -269,6 +269,7 @@ boot().catch((e) => { say('Ошибка: ' + e.message); console.error(e); });
 // отладка: кадры без часов страницы, текущий кадр, память
 window.fmStep = (n) => { for (let i = 0; i < n; i++) frame(); ctx.putImageData(img, 0, 0); return frames; };
 window.fmPC = () => M._v_pc();
+window.fmPeek = (a) => M._v_peek(a);
 window.fmDebug = () => ({ frames, running, paused, audio: actx && actx.state, queued, vga: M && M._v_vga_mode(), mouse: M && M._v_mouse_enabled() });
 window.fmKey = (code, down) => M._v_key(KEYMAP[code], down ? 1 : 0);
 window.fmMouse = (x, y, b) => M._v_mouse(x, y, b, 0, 1);

@@ -37,12 +37,12 @@ def cpm_text(s):
 TEXTS = {
     'HELLO.TXT': '''Это дискета винчестера на сайте-бете File Manager.
 
-Здесь можно пробовать всё, что умеет FM: копировать, удалять,
+Здесь можно пробовать все, что умеет FM: копировать, удалять,
 переименовывать, смотреть и править файлы. Каждый заход на страницу
 начинается с чистых образов, так что испортить ничего нельзя.
 
 На своих настоящих дисках делайте резервные копии: FM 0.9-beta
-новый и ещё не обкатан.
+новый и еще не обкатан.
 ''',
     'LINES.TXT': ''.join('%3d. строка для просмотра и поиска, FM 0.9-beta\n' % i for i in range(1, 121)),
 }
@@ -81,7 +81,7 @@ def main():
             open(p, 'wb').write(cpm_text(t))
             files[n] = p
         # README выпуска - в КОИ-8 и с латинским именем
-        readme = open(os.path.join(kit, 'README.txt'), encoding='utf-8').read().replace('\r\n', '\n')
+        readme = open(os.path.join(kit, 'README.txt'), encoding='utf-8').read().replace('\r\n', '\n').replace('ё', 'е').replace('Ё', 'Е')
         p = os.path.join(tmp, 'README.TXT')
         open(p, 'wb').write(cpm_text(readme))
         files['README.TXT'] = p

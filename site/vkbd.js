@@ -20,7 +20,7 @@ const CODES = [
   ['ControlLeft', L('F'), L('Y'), L('W'), L('A'), L('P'), L('R'), L('O'), L('L'), L('D'), L('V'), 'Backslash', 'Period'],
   ['ShiftLeft', L('Q'), 'Backquote', L('S'), L('M'), L('I'), L('T'), L('X'), L('B'), 'Minus', 'Comma', 'Enter'],
   ['F6', 'Tab', 'Space', 'AltLeft', 'Backspace']];
-// ВВОД и БЛК+СБР страница ядру не отдаёт: сброс - кнопка СБР над экраном (чистые образы)
+// ВВОД и БЛК+СБР страница ядру не отдает: сброс - кнопка СБР над экраном (чистые образы)
 const NUMCODES = [[null, null, null], ['F1', 'F2', 'F3'], ['F4', 'F5', 'Escape'], ['Home', 'ArrowUp', 'End'],
   ['ArrowLeft', 'ArrowDown', 'ArrowRight']];
 const LONG = [300, 311, 400, 401, 403, 404];
