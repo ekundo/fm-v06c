@@ -57,7 +57,8 @@ void vga_compose_godot(uint8_t * dst)
 extern "C" {
 
 // sd: папка карты платы (в ней fdd/*.fdd для виртуального дисковода), settings: файл настроек платы
-EMSCRIPTEN_KEEPALIVE int v_init(const char * sd, const char * settings)
+// blit: 1 - rev5 с VGA и блиттером, 0 - без них (FM рисует сам, экран Вектора)
+EMSCRIPTEN_KEEPALIVE int v_init(const char * sd, const char * settings, int blit)
 {
     memory.enable_kvaz2(true);                  // D: -- второй квазидиск на порту 11h
     Options.combolite_boot = 0;                 // плата грузит машину из ПЗУ, своего загрузчика не подставляет
@@ -79,10 +80,10 @@ EMSCRIPTEN_KEEPALIVE int v_init(const char * sd, const char * settings)
     io.enable_combolite();
     board.hooks.device_frame = []() { io.combo.frame(board.get_frame_no()); };
     // rev5: двойной буфер VGA и блиттер ESP (порт 3Fh); окно показывает кадр VGA платы
-    g_vga.present = true;
+    g_vga.present = blit != 0;
     g_vga.ram = memory.buffer();
-    g_vga.blitter = true;
-    g_vga.blit.esp_alive = true;
+    g_vga.blitter = blit != 0;
+    g_vga.blit.esp_alive = blit != 0;
     board.reset(Board::ResetMode::BLKVVOD);
     picture.resize((size_t)Options.screen_width * Options.screen_height);
     return 0;

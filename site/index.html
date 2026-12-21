@@ -43,6 +43,25 @@ canvas.mouse { cursor: none; }
 .lamp { display: flex; align-items: center; gap: 6px; color: #3b352c; font: 10px "Press Start 2P", monospace; margin-left: auto; }
 .lamp i { width: 10px; height: 10px; border-radius: 50%; background: #5a2a22; box-shadow: inset 0 1px 2px #000; }
 .lamp.on i { background: #ff4a2e; box-shadow: 0 0 8px #ff4a2e; }
+.vkbd { --u: min(42px, calc((100vw - 90px) / 17.6)); display: flex; gap: calc(var(--u) * 0.6); justify-content: center; margin-top: 14px;
+  -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+.vkbd[hidden] { display: none; }
+.vk-main, .vk-num { display: flex; flex-direction: column; gap: 4px; background: #14141480; padding: 5px; border-radius: 5px; }
+.vk-row { display: flex; gap: 4px; }
+.vk-row.shift { padding-left: calc(var(--u) / 2); }
+.vk { width: var(--u); height: var(--u); padding: 2px 0 0; border: 0; border-radius: 3px; cursor: pointer; color: #111;
+  background: linear-gradient(#f3efe4, #d9d3c3); box-shadow: 0 2px 0 #000, 0 0 0 1px #000; display: flex; flex-direction: column;
+  align-items: center; justify-content: space-between; font: calc(var(--u) * 0.3)/1 system-ui, sans-serif; }
+.vk span + span { font-size: calc(var(--u) * 0.22); color: #555; padding-bottom: 3px; }
+.vk.long { width: calc(var(--u) * 1.5 + 2px); }
+.vk.space { width: calc(var(--u) * 7 + 24px); }
+.vk.brown { background: linear-gradient(#7a5a3c, #5b412a); color: #fff; }
+.vk.brown span + span { color: #ddd; }
+.vk.green { background: linear-gradient(#7d8f5a, #5f6f42); color: #fff; }
+.vk.green span + span { color: #ddd; }
+.vk.mustard { background: linear-gradient(#d8c26a, #b9a24a); }
+.vk.down { transform: translateY(2px); box-shadow: 0 0 0 #000, 0 0 0 1px #000; filter: brightness(0.8); }
+.vk:disabled { opacity: 0.45; cursor: default; }
 #status { margin: 14px 0 0; color: var(--dim); min-height: 1.5em; }
 .text { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 30px; }
 @media (max-width: 720px) { .text { grid-template-columns: 1fr; } .lamp { margin-left: 0; } .wrap { padding: 14px 8px 32px; } .case { padding: 8px 8px 10px; border-radius: 6px; } .keys { gap: 8px; } .keys button { padding: 9px 9px 8px; } }
@@ -75,14 +94,15 @@ footer li { margin-bottom: 4px; }
   <div class="case">
     <div class="tv"><canvas id="screen" tabindex="0" width="576" height="288"></canvas></div>
     <div class="keys">
-      <button id="ar2" title="АР2 (Esc): выйти из функции, очистить командную строку">АР2</button>
-      <button id="pause">ПАУЗА</button>
       <button id="reset" class="red" title="Всё заново: чистые образы дисков">СБР</button>
-      <button id="full">ЭКРАН</button>
+      <button id="blit" title="Блиттер платы ComboLite: FM рисует им экран. Переключение - заново с чистыми образами">БЛИТ</button>
+      <button id="kbd" title="Клавиатура Вектора на экране">КЛАВ</button>
+      <button id="full" title="Вектор во весь экран, ещё раз - обратно">ВО ВЕСЬ ЭКРАН</button>
       <button id="shot">СНИМОК</button>
       <label class="vol">ГРОМК <input id="vol" type="range" min="0" max="200" value="100"></label>
       <span class="lamp" id="ruslat"><i></i>РУС</span>
     </div>
+    <div id="vkbd" class="vkbd" hidden></div>
   </div>
   <p id="status">…</p>
 
@@ -90,7 +110,7 @@ footer li { margin-bottom: 4px; }
     <div>
       <h2>Клавиши</h2>
       <dl>
-        <dt>Esc</dt><dd>АР2. Во весь экран Safari и Firefox забирают Esc себе, там есть кнопка АР2</dd>
+        <dt>Esc</dt><dd>АР2. Во весь экран Safari и Firefox забирают Esc себе, там АР2 есть на экранной клавиатуре (КЛАВ)</dd>
         <dt>Shift</dt><dd>СС</dd>
         <dt>Ctrl</dt><dd>УС</dd>
         <dt>Enter</dt><dd>ВК</dd>
@@ -100,7 +120,7 @@ footer li { margin-bottom: 4px; }
         <dt>Tab</dt><dd>ТАБ</dd>
         <dt>Backspace</dt><dd>ЗБ</dd>
         <dt>End</dt><dd>СТР</dd>
-        <dt>Home</dt><dd>стрелка вверх-влево</dd>
+        <dt>Home, Fn+&larr;</dt><dd>стрелка вверх-влево (на маке Fn+&larr;)</dd>
         <dt>мышь</dt><dd>левая кнопка ставит курсор, двойной щелчок как ВК, правая отмечает файл</dd>
       </dl>
       <p style="margin-top:14px">Функции FM висят на цифрах, как у CO: «7» сменить диск, «5» копировать, «8» удалить.
@@ -116,7 +136,7 @@ footer li { margin-bottom: 4px; }
         <li>винчестер ComboLite на 5 дискет с метками. T-72 hx при старте ставит на A: дискету винчестера 0001, на B: 0005;
           строка «..» на A: или B: открывает список дискет;</li>
         <li>дисковод A: с дискетой выпуска FM, B: с пустой дискетой: в списке дискет это строка 0000 «Дисковод»;</li>
-        <li>плата ComboLite rev5: блиттер (FM рисует им экран), виртуальный дисковод, мышь.</li>
+        <li>плата ComboLite rev5: блиттер (FM рисует им экран; кнопка БЛИТ выключает его, тогда FM рисует сам), виртуальный дисковод, мышь.</li>
       </ul>
       <p class="dl">Образы дисков в нынешнем виде:
         <a href="#" data-img="c">C:</a><a href="#" data-img="d">D:</a><a href="#" data-img="a">A:</a><a href="#" data-img="b">B:</a><a href="#" data-img="h">винчестер</a></p>

@@ -1,9 +1,12 @@
 // Вектор-06Ц в браузере для File Manager: ядро v06x (v06x.wasm), T-72 hx, квазидиски C: и D:, дискеты A: и B:,
 // винчестер, плата ComboLite rev5 (блиттер, виртуальный дисковод), мышь KTSerg
 import { KEYMAP } from './keys.js';
+import { buildKeyboard } from './vkbd.js';
 
 const BUILD = document.documentElement.dataset.build || 'dev';
 const $ = (id) => document.getElementById(id);
+// блиттер платы: по умолчанию есть, выбор помнит браузер (кнопка БЛИТ - заново с чистыми образами)
+const BLIT = localStorage.getItem('fm-blit') !== '0';
 const screen = $('screen'), ctx = screen.getContext('2d');
 const statusEl = $('status');
 const say = (t) => { statusEl.textContent = t; };
@@ -225,7 +228,7 @@ async function boot() {
   // карта платы до v_init: список образов плата читает при включении
   M.FS.mkdirTree('/sd/fdd');
   for (const f of hddDisks(hdd, a.subarray(0, 8 * 5120))) M.FS.writeFile('/sd/fdd/' + f.name, f.img);
-  M.ccall('v_init', 'number', ['string', 'string'], ['/sd', '/combolite.settings']);
+  M.ccall('v_init', 'number', ['string', 'string', 'number'], ['/sd', '/combolite.settings', BLIT ? 1 : 0]);
   W = M._v_width(); H = M._v_height(); BORDER = M._v_border();
   screen.width = W; screen.height = H;
   img = ctx.createImageData(W, H); pix = img.data;
@@ -241,6 +244,8 @@ async function boot() {
 }
 
 $('reset').onclick = () => { location.reload(); };
+$('blit').textContent = BLIT ? 'БЛИТ: ДА' : 'БЛИТ: НЕТ';
+$('blit').onclick = () => { localStorage.setItem('fm-blit', BLIT ? '0' : '1'); location.reload(); };
 const box = document.querySelector('.case');
 $('full').onclick = async () => {
   if (document.fullscreenElement || document.webkitFullscreenElement) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
@@ -251,9 +256,11 @@ $('full').onclick = async () => {
   screen.focus({ preventScroll: true });
 };
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) try { navigator.keyboard.unlock(); } catch (e) {} });
-$('ar2').onclick = () => { if (running) { startAudio(); tap('Escape'); screen.focus({ preventScroll: true }); } };
+const vkUp = buildKeyboard($('vkbd'), (code, down) => { if (running) M._v_key(KEYMAP[code], down ? 1 : 0); },
+  () => { startAudio(); screen.focus({ preventScroll: true }); });
+$('kbd').onclick = (e) => { const k = $('vkbd'); k.hidden = !k.hidden; if (k.hidden) vkUp(); e.target.classList.toggle('on', !k.hidden);
+  screen.focus({ preventScroll: true }); };
 $('vol').oninput = (e) => { volume = e.target.value / 100; if (node) node._gain.gain.value = volume; };
-$('pause').onclick = (e) => { paused = !paused; e.target.textContent = paused ? 'ДАЛЬШЕ' : 'ПАУЗА'; screen.focus({ preventScroll: true }); };
 $('shot').onclick = () => { const a = document.createElement('a'); a.download = 'fm-' + Date.now() + '.png'; a.href = screen.toDataURL(); a.click(); };
 $('build').textContent = BUILD;
 for (const a of document.querySelectorAll('a.issue')) a.href += '?body=' + encodeURIComponent('Сборка сайта: ' + BUILD + '\nБраузер: ' + navigator.userAgent + '\n\nЧто случилось:\n\nКак повторить:\n');
