@@ -5,6 +5,7 @@
 #include <emscripten.h>
 #include <cstdio>
 #include <cstring>
+#include <algorithm>
 #include <vector>
 
 #include "memory.h"
@@ -48,6 +49,10 @@ static bool ruslat = false;
 void vga_compose_godot(uint8_t * dst)
 {
     if (!g_vga.present) return;
+    // поле вокруг кадра VGA - чёрное, как на выходе VGA платы: картинка TV под ним - видеоОЗУ, где
+    // при блиттере лежит что попало (FM держит там кольцо блиттера)
+    uint32_t * px = (uint32_t *)dst;
+    std::fill(px, px + (size_t)Options.screen_width * Options.screen_height, 0xff000000u);
     uint32_t pal[16];
     for (int i = 0; i < 16; ++i) pal[i] = io.Palette(i);
     g_vga.compose((uint32_t *)dst, Options.screen_width, Options.screen_height, Options.border_width, pal,
