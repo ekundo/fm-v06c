@@ -131,7 +131,10 @@ EMSCRIPTEN_KEEPALIVE void v_attach_fdd(const char * path, int drive)
 // винчестер на портах 50h-58h: образ в файловой системе Emscripten, пишется на место
 EMSCRIPTEN_KEEPALIVE int v_attach_hdd(const char * path)
 {
-    return io.hdd.attach(path) ? 1 : 0;
+    if (!io.hdd.attach(path)) return 0;
+    // NEWDISK канала платы («7» в списке дискет FM): дискета - в конец этого образа
+    bh_hdd_newdisk = [](const uint8_t * l, int n) -> int { return io.hdd.add_disk(l, n); };
+    return 1;
 }
 
 // дописать изменённые дискеты в их файлы (и образ в виртуальном дисководе платы)
