@@ -19,6 +19,12 @@ INC=(-I$G/src -I$G -I$V/src -I$V/fast-filters/sources -I$V/coreutil/sources -I$V
 DEF=(-D__GODOT__ -D__WEB__ -DUSED_XXD=1 -DCHAISCRIPT_NO_THREADS=1 -DWITHOUT_COREDSP=1)
 OUT=site
 mkdir -p build/obj $OUT
+# заголовки: какой-то новее объектного файла - пересобрать всё (иначе в объектах разная раскладка
+# классов, и ядро пишет мимо: так картинка TV однажды ушла в мусор)
+H=build/obj/.headers
+find web $V/src $G/src $G/boot -name '*.h' -newer "$H" 2>/dev/null | grep -q . && rm -f build/obj/*.o
+[ -f "$H" ] || rm -f build/obj/*.o
+touch "$H"
 OBJS=()
 for s in "${SRC[@]}"; do
   o=build/obj/$(echo "$s" | tr '/' '_').o

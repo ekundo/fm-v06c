@@ -69,9 +69,12 @@ EMSCRIPTEN_KEEPALIVE int v_init(const char * sd, const char * settings, int blit
     Options.combolite_boot = 0;                 // плата грузит машину из ПЗУ, своего загрузчика не подставляет
     Options.combolite_sd = sd ? sd : "";
     Options.combolite_settings = settings ? settings : "";
+    // без окна SDL: картинку TV - в свой буфер (иначе bmp пуст, и кадр пишется с адреса 0 памяти wasm)
+    Options.novideo = true;
     filler.init();
     soundnik.init(nullptr);
     tv.init();
+    filler.init();                              // заново: буфер картинки TV появился только сейчас
     board.init();
     fdc.init();
     keyboard.onreset = [](bool blkvvod) {
