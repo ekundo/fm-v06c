@@ -93,7 +93,7 @@ def main():
         disks = [
             ('ДОКУМЕНТЫ', [files['README.TXT'], os.path.join(kit, 'FM.HLP'), files['HELLO.TXT']]),
             ('FM 0.9-beta', [os.path.join(kit, n) for n in
-                             ('FM.COM', 'FM.OVL', 'FM.HLP', 'FM.MNU', 'FM.EXT', 'FM.SCR', 'FM.ZGR')]),
+                             ('FM.COM', 'FM.OVL', 'FM.HLP', 'FM.MNU', 'FM.EXT', 'FM.ZGR')]),
             ('ТЕКСТЫ', [files['LINES.TXT'], files['HELLO.TXT']]),
             ('КОПИИ', []),
             ('ПУСТАЯ', []),
