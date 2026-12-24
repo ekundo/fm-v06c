@@ -35,16 +35,13 @@ def cpm_text(s):
 
 
 TEXTS = {
-    'HELLO.TXT': '''Это дискета винчестера на сайте-бете File Manager.
+    'HELLO.TXT': '''Это дискета винчестера на сайте File Manager.
 
 Здесь можно пробовать все, что умеет FM: копировать, удалять,
 переименовывать, смотреть и править файлы. Каждый заход на страницу
 начинается с чистых образов, так что испортить ничего нельзя.
-
-На своих настоящих дисках делайте резервные копии: FM 1.0-rc9
-новый и еще не обкатан.
 ''',
-    'LINES.TXT': ''.join('%3d. строка для просмотра и поиска, FM 1.0-rc9\n' % i for i in range(1, 121)),
+    'LINES.TXT': ''.join('%3d. строка для просмотра и поиска, FM 1.0\n' % i for i in range(1, 121)),
 }
 
 
@@ -92,7 +89,7 @@ def main():
         run(mk, 'create', h, '--disks', 5)
         disks = [
             ('ДОКУМЕНТЫ', [files['README.TXT'], os.path.join(kit, 'FM.HLP'), files['HELLO.TXT']]),
-            ('FM 1.0-rc9', [os.path.join(kit, n) for n in
+            ('FM 1.0', [os.path.join(kit, n) for n in
                              ('FM.COM', 'FM.OVL', 'FM.HLP', 'FM.MNU', 'FM.EXT', 'FM.ZGR')]),
             ('ТЕКСТЫ', [files['LINES.TXT'], files['HELLO.TXT']]),
             ('КОПИИ', []),
