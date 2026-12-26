@@ -1,4 +1,4 @@
-// Вектор-06Ц в браузере для File Manager: ядро v06x (v06x.wasm), T-72 hx, квазидиски C: и D:, дискеты A: и B:,
+// Вектор-06Ц в браузере для File Manager: ядро v06x (v06x.wasm), T-72 hx или RDS, квазидиски C: и D:, дискеты A: и B:,
 // винчестер, плата ComboLite rev5 (блиттер, виртуальный дисковод), мышь KTSerg
 import { KEYMAP } from './keys.js';
 import { buildKeyboard } from './vkbd.js';
@@ -7,6 +7,10 @@ const BUILD = document.documentElement.dataset.build || 'dev';
 const $ = (id) => document.getElementById(id);
 // блиттер платы: по умолчанию есть, выбор помнит браузер (кнопка БЛИТ - заново с чистыми образами)
 const BLIT = localStorage.getItem('fm-blit') !== '0';
+// система: T-72 или RDS, у каждой свои ROM, C: и A: из выпуска FM; ?os=rds и ?os=t72 в адресе важнее памяти браузера
+const OSQ = new URLSearchParams(location.search).get('os');
+const RDS = OSQ === 'rds' || (OSQ !== 't72' && localStorage.getItem('fm-os') === 'rds');
+const OSNAME = RDS ? 'RDS' : 'T-72';
 const screen = $('screen'), ctx = screen.getContext('2d');
 const statusEl = $('status');
 const say = (t) => { statusEl.textContent = t; };
@@ -215,10 +219,10 @@ async function boot() {
   say('Загрузка образов дисков…');
   const q = '?v=' + BUILD;
   const [rom, c, d, a, b, hdd] = await Promise.all([
-    fetchBytes('data/os-t72hx.rom' + q, 'Система'),
-    fetchBytes('data/c.edd' + q, 'Квазидиск C:'),
+    fetchBytes((RDS ? 'data/os-rds.rom' : 'data/os-t72hx.rom') + q, 'Система'),
+    fetchBytes((RDS ? 'data/c-rds.edd' : 'data/c.edd') + q, 'Квазидиск C:'),
     fetchBytes('data/d.edd' + q, 'Квазидиск D:'),
-    fetchBytes('data/a.fdd' + q, 'Дискета A:'),
+    fetchBytes((RDS ? 'data/a-rds.fdd' : 'data/a.fdd') + q, 'Дискета A:'),
     fetchBytes('data/b.fdd' + q, 'Дискета B:'),
     fetchBytes('data/hdd.hdd' + q, 'Винчестер'),
   ]);
@@ -246,6 +250,8 @@ async function boot() {
 $('reset').onclick = () => { location.reload(); };
 $('blit').textContent = BLIT ? 'БЛИТ: ДА' : 'БЛИТ: НЕТ';
 $('blit').onclick = () => { localStorage.setItem('fm-blit', BLIT ? '0' : '1'); location.reload(); };
+$('os').textContent = 'ОС: ' + OSNAME;
+$('os').onclick = () => { localStorage.setItem('fm-os', RDS ? 't72' : 'rds'); location.href = location.pathname; };
 const box = document.querySelector('.case');
 $('full').onclick = async () => {
   if (document.fullscreenElement || document.webkitFullscreenElement) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
@@ -263,7 +269,7 @@ $('kbd').onclick = (e) => { const k = $('vkbd'); k.hidden = !k.hidden; if (k.hid
 $('vol').oninput = (e) => { volume = e.target.value / 100; if (node) node._gain.gain.value = volume; };
 $('shot').onclick = () => { const a = document.createElement('a'); a.download = 'fm-' + Date.now() + '.png'; a.href = screen.toDataURL(); a.click(); };
 $('build').textContent = BUILD;
-for (const a of document.querySelectorAll('a.issue')) a.href += '?body=' + encodeURIComponent('Сборка сайта: ' + BUILD + '\nБраузер: ' + navigator.userAgent + '\n\nЧто случилось:\n\nКак повторить:\n');
+for (const a of document.querySelectorAll('a.issue')) a.href += '?body=' + encodeURIComponent('Сборка сайта: ' + BUILD + '\nСистема: ' + OSNAME + '\nБраузер: ' + navigator.userAgent + '\n\nЧто случилось:\n\nКак повторить:\n');
 
 boot().catch((e) => { say('Ошибка: ' + e.message); console.error(e); });
 // отладка: кадры без часов страницы, текущий кадр, память

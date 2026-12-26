@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>File Manager 1.0.6 для Вектора-06Ц</title>
+<title>File Manager 1.0.7 для Вектора-06Ц</title>
 <meta name="description" content="File Manager: файловый менеджер для Вектора-06Ц под МикроДОС T-72 и RDS 3.10. Работает в браузере.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=PT+Mono&display=swap">
@@ -81,7 +81,7 @@ footer li { margin-bottom: 4px; }
 </head>
 <body>
 <div class="wrap">
-  <h1>FILE MANAGER 1.0.6</h1>
+  <h1>FILE MANAGER 1.0.7</h1>
   <p class="sub">файловый менеджер для Вектора-06Ц под МикроДОС T-72 и RDS 3.10. Е. Кундо, 2026.</p>
 
   <p class="sub">Описание и сборки для «Вектора»: <a href="https://github.com/ekundo/fm" target="_blank" rel="noopener">github.com/ekundo/fm</a>.</p>
@@ -91,6 +91,7 @@ footer li { margin-bottom: 4px; }
     <div class="keys">
       <button id="reset" class="red" title="Все заново: чистые образы дисков">СБР</button>
       <button id="blit" title="Блиттер платы ComboLite: FM рисует им экран. Переключение - заново с чистыми образами">БЛИТ</button>
+      <button id="os" title="МикроДОС T-72 или RDS 3.10. Переключение - заново с чистыми образами">ОС</button>
       <button id="kbd" title="Клавиатура Вектора на экране">КЛАВ</button>
       <button id="full" title="Вектор во весь экран, еще раз - обратно">ВО ВЕСЬ ЭКРАН</button>
       <button id="shot">СНИМОК</button>
@@ -125,11 +126,11 @@ footer li { margin-bottom: 4px; }
     <div>
       <h2>Что в машине</h2>
       <ul>
-        <li>МикроДОС T-72, сборка hx (все оборудование);</li>
+        <li>МикроДОС T-72, сборка hx (все оборудование), или RDS 3.10: переключает кнопка ОС;</li>
         <li>квазидиск C: с FM, FM стартует сам;</li>
         <li>второй квазидиск D:, пустой;</li>
-        <li>винчестер ComboLite на 5 дискет с метками. T-72 hx при старте ставит на A: дискету винчестера 0001, на B: 0005;
-          строка «..» на A: или B: открывает список дискет;</li>
+        <li>винчестер ComboLite на 5 дискет с метками. На A: при старте стоит дискета винчестера 0001, под T-72 еще и
+          на B: 0005 «СОФТ» (MEDIT, SID, RUND и другие программы), под RDS ее можно выбрать; строка «..» на A: или B: открывает список дискет;</li>
         <li>дисковод A: с дискетой выпуска FM, B: с пустой дискетой: в списке дискет это строка 0000 «Дисковод»;</li>
         <li>плата ComboLite rev5: блиттер (FM рисует им экран; кнопка БЛИТ выключает его, тогда FM рисует сам), виртуальный дисковод, мышь.</li>
       </ul>
@@ -148,8 +149,8 @@ footer li { margin-bottom: 4px; }
     <ul>
       <li>File Manager: Е. Кундо, 2026, MIT. Повторяет поведение CO v2.0 (С. М. Шишатский, Харьков, 1993), кода CO в нем нет.</li>
       <li><a href="https://github.com/ImproverX/MDOS_T-72" target="_blank" rel="noopener">МикроДОС T-72</a>: ImproverX, GPLv3.</li>
-      <li><a href="https://github.com/ImproverX/RDS" target="_blank" rel="noopener">RDS 3.10</a>: В. А. Вьюнов, 1994-1997, модификация ImproverX от 27.02.2026, GPLv3. На дискете A: лежит как RDS.COM.</li>
-      <li>Софт на дисках (MEDIT, SID, RUND, KOD, SYSGEN, GO, SAVE*.COM, HDIR) взят из выпуска
+      <li><a href="https://github.com/ImproverX/RDS" target="_blank" rel="noopener">RDS 3.10</a>: В. А. Вьюнов, 1994-1997, модификация ImproverX от 27.02.2026, GPLv3.</li>
+      <li>Софт на дискете винчестера 0005 (MEDIT, SID, RUND, KOD, SYSGEN, GO, SAVE*.COM, HDIR, заставки LOGO.SCR и STARS.SCR) взят из выпуска
         <a href="https://github.com/ekundo/co-t72" target="_blank" rel="noopener">CO под T-72</a> как есть, права у авторов.</li>
       <li>Эмулятор <a href="https://github.com/svofski/vector06sdl" target="_blank" rel="noopener">v06x</a> Вячеслава Славинского,
         <a href="https://github.com/ekundo/vector06sdl/tree/blit" target="_blank" rel="noopener">форк</a> с винчестером, вторым квазидиском,

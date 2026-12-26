@@ -1,4 +1,4 @@
-# File Manager 1.0.6 в браузере
+# File Manager 1.0.7 в браузере
 
 Файловый менеджер File Manager (FM) для «Вектора-06Ц» в эмуляторе прямо на странице. FM написан
 Е. Кундо в 2026 году, работает под МикроДОС T-72 и RDS 3.10 и повторяет поведение CO v2.0.
@@ -9,12 +9,12 @@
 
 ## Что в машине
 
-- МикроДОС T-72, сборка hx (все оборудование);
-- квазидиск C: с FM из выпуска 1.0.6, FM стартует сам: под T-72 из `INITIALC.SUB`, под RDS из `AUTOEXEC.BAT`;
+- МикроДОС T-72, сборка hx (все оборудование), или RDS 3.10. Переключает кнопка ОС, прямая ссылка на RDS - `?os=rds`;
+- квазидиск C: с FM из выпуска 1.0.7, FM стартует сам: под T-72 из `INITIALC.SUB`, под RDS из `AUTOEXEC.BAT`;
 - второй квазидиск D:, пустой размеченный;
 - дисковод A: с дискетой выпуска, B: с пустой дискетой 800 КБ;
 - винчестер ComboLite на 5 дискет с метками. T-72 hx при старте ставит на A: дискету винчестера 0001,
-  на B: 0005; настоящие дискеты - строка 0000 «Дисковод» в списке дискет (строка `..` на A: или B:);
+  на B: 0005 «СОФТ» с программами. RDS ставит на A: 0001, B: остается дисководом; настоящие дискеты - строка 0000 «Дисковод» в списке дискет (строка `..` на A: или B:);
 - плата ComboLite rev5: двойной буфер VGA и блиттер, канал настроек, виртуальный дисковод с картой
   `fdd/NNNN_Метка.fdd` (страница собирает ее из дискет винчестера), мышь KTSerg.
 
@@ -49,10 +49,11 @@ python3 -m http.server 8790 -d site
 |---|---|
 | `os-t72hx.rom` | `base/t72/os-t72hx.rom` (МикроДОС T-72, ImproverX) |
 | `c.edd` | `release/fm-t72hx.edd` выпуска FM |
+| `os-rds.rom`, `c-rds.edd`, `a-rds.fdd` | `base/rds310.rom`, `release/fm-rds.edd`, `release/fm-rds.fdd` |
 | `a.fdd` | `release/fm-t72hx.fdd` выпуска FM |
 | `d.edd` | пустой квазидиск, `tools/kdimg.py format` |
 | `b.fdd` | пустая дискета, `tools/cpmimg.py create` |
-| `hdd.hdd` | `tools/mkhdd.py`: 5 дискет с метками, на них файлы из `release/fm-t72hx.zip` и два текста |
+| `hdd.hdd` | `tools/mkhdd.py`: 5 дискет с метками, на них файлы из `release/fm-t72hx.zip`, два текста и софт из `soft/` |
 
 ## Происхождение и лицензии
 
@@ -60,8 +61,8 @@ python3 -m http.server 8790 -d site
   кода CO в нем нет.
 - **МикроДОС T-72** - [ImproverX](https://github.com/ImproverX/MDOS_T-72), GPLv3.
 - **RDS 3.10** - В. А. Вьюнов, 1994-1997, модификация [ImproverX](https://github.com/ImproverX/RDS)
-  от 27.02.2026, GPLv3; на дискете A: лежит как `RDS.COM`.
-- **Софт на дисках** (`MEDIT`, `SID`, `RUND`, `KOD`, `SYSGEN`, `GO`, `SAVE*.COM`, `HDIR`, заставки
-  `LOGO.SCR` и `STARS.SCR` на дискете A:) - из выпуска [CO под T-72](https://github.com/ekundo/co-t72)
+  от 27.02.2026, GPLv3.
+- **Софт на дискете винчестера 0005** (файлы в `soft/`: `MEDIT`, `SID`, `RUND`, `KOD`, `SYSGEN`, `GO`, `SAVE*.COM`, `HDIR`, заставки
+  `LOGO.SCR` и `STARS.SCR`) - из выпуска [CO под T-72](https://github.com/ekundo/co-t72)
   как есть, права у авторов.
 - **v06x** - [svofski](https://github.com/svofski/vector06sdl).
