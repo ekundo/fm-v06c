@@ -41,7 +41,7 @@ TEXTS = {
 переименовывать, смотреть и править файлы. Каждый заход на страницу
 начинается с чистых образов, так что испортить ничего нельзя.
 ''',
-    'LINES.TXT': ''.join('%3d. строка для просмотра и поиска, FM 1.0.5\n' % i for i in range(1, 121)),
+    'LINES.TXT': ''.join('%3d. строка для просмотра и поиска, FM 1.0.6\n' % i for i in range(1, 121)),
 }
 
 
@@ -89,7 +89,7 @@ def main():
         run(mk, 'create', h, '--disks', 5)
         disks = [
             ('ДОКУМЕНТЫ', [files['README.TXT'], os.path.join(kit, 'FM.HLP'), files['HELLO.TXT']]),
-            ('FM 1.0.5', [os.path.join(kit, n) for n in
+            ('FM 1.0.6', [os.path.join(kit, n) for n in
                              ('FM.COM', 'FM.OVL', 'FM.HLP', 'FM.MNU', 'FM.EXT', 'FM.ZGR')]),
             ('ТЕКСТЫ', [files['LINES.TXT'], files['HELLO.TXT']]),
             ('КОПИИ', []),
