@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Образы для сайта: site/data из выпуска FM.
 
-    python3 tools/mkdata.py [--fm ~/src/fm]
+    python3 tools/mkdata.py [--fm ~/src/fm] [--release каталог]
 
 Берёт готовое из клона FM (ничего там не собирает и не меняет):
   base/t72/os-t72hx.rom      -> os-t72hx.rom  МикроДОС T-72 hx
@@ -14,7 +14,9 @@
   b.fdd   пустая дискета 800 КБ
   hdd.hdd винчестер на 5 дискет с метками; файлы - из выпуска FM, тексты и софт
           (soft/ этого репозитория). Софт на 0005: её
-          T-72 hx при старте ставит на B:, и FM находит его сам
+          T-72 hx при старте ставит на B:, и FM находит его сам.
+          Примеры из FM.MNU поставки («N» в меню по «2») работают все: меню FM.MNU
+          и ARCADE.MNU на 0001 и 0003, на 0003 с меткой GAMES - GAME.COM (tools/game.asm)
 Карту платы ComboLite (fdd/NNNN_Метка.fdd для виртуального дисковода)
 страница собирает сама из hdd.hdd, как stand/check.py mksd.
 """
@@ -44,7 +46,18 @@ TEXTS = {
 переименовывать, смотреть и править файлы. Каждый заход на страницу
 начинается с чистых образов, так что испортить ничего нельзя.
 ''',
-    'LINES.TXT': ''.join('%3d. строка для просмотра и поиска, FM 1.0.7\n' % i for i in range(1, 121)),
+    'LINES.TXT': ''.join('%3d. строка для просмотра и поиска, FM 1.0.8\n' % i for i in range(1, 121)),
+}
+
+# меню дискет, на которые ссылаются примеры из FM.MNU поставки
+GAME = '''@HDD A:0003 GAMES
+A:GAME
+'''
+MENUS = {
+    1: {'FM.MNU': '1) Меню дискеты 0001: каталог\n@HDD A:0001\nDIR A:\nG) К играм, на дискету GAMES\n>GAMES:\n0) Назад\n',
+        'ARCADE.MNU': '1) ARCADE.MNU с дискеты 0001: угадай число\n' + GAME + '0) Назад\n'},
+    3: {'FM.MNU': '1) Меню дискеты GAMES: угадай число\n' + GAME + 'A) Аркады\n>ARCADE\n0) Назад\n',
+        'ARCADE.MNU': '1) ARCADE.MNU с GAMES: угадай число\n' + GAME + '0) Назад\n'},
 }
 
 
@@ -55,17 +68,19 @@ def run(*args):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--fm', default=os.path.expanduser('~/src/fm'))
+    ap.add_argument('--release', help='каталог выпуска (по умолчанию release/ в клоне FM)')
     a = ap.parse_args()
     fm = a.fm
+    rel = a.release or os.path.join(fm, 'release')
     tools = os.path.join(fm, 'tools')
     os.makedirs(OUT, exist_ok=True)
     shutil.copy(os.path.join(fm, 'base', 't72', 'os-t72hx.rom'), os.path.join(OUT, 'os-t72hx.rom'))
-    shutil.copy(os.path.join(fm, 'release', 'fm-t72hx.edd'), os.path.join(OUT, 'c.edd'))
-    shutil.copy(os.path.join(fm, 'release', 'fm-t72hx.fdd'), os.path.join(OUT, 'a.fdd'))
+    shutil.copy(os.path.join(rel, 'fm-t72hx.edd'), os.path.join(OUT, 'c.edd'))
+    shutil.copy(os.path.join(rel, 'fm-t72hx.fdd'), os.path.join(OUT, 'a.fdd'))
 
     shutil.copy(os.path.join(fm, 'base', 'rds310.rom'), os.path.join(OUT, 'os-rds.rom'))
-    shutil.copy(os.path.join(fm, 'release', 'fm-rds.edd'), os.path.join(OUT, 'c-rds.edd'))
-    shutil.copy(os.path.join(fm, 'release', 'fm-rds.fdd'), os.path.join(OUT, 'a-rds.fdd'))
+    shutil.copy(os.path.join(rel, 'fm-rds.edd'), os.path.join(OUT, 'c-rds.edd'))
+    shutil.copy(os.path.join(rel, 'fm-rds.fdd'), os.path.join(OUT, 'a-rds.fdd'))
 
     d = os.path.join(OUT, 'd.edd')
     if os.path.exists(d):
@@ -77,7 +92,7 @@ def main():
     run(os.path.join(tools, 'cpmimg.py'), '--geom', 'fdd', 'create', b)
 
     with tempfile.TemporaryDirectory() as tmp:
-        zipfile.ZipFile(os.path.join(fm, 'release', 'fm-t72hx.zip')).extractall(tmp)
+        zipfile.ZipFile(os.path.join(rel, 'fm-t72hx.zip')).extractall(tmp)
         kit = os.path.join(tmp, 'fm-t72hx')
         files = {}
         for n, t in TEXTS.items():
@@ -95,11 +110,13 @@ def main():
             os.remove(h)
         run(mk, 'create', h, '--disks', 5)
         soft = [os.path.join(HERE, 'soft', n) for n in sorted(os.listdir(os.path.join(HERE, 'soft')))]
+        game = os.path.join(tmp, 'GAME.COM')
+        run(os.path.join(tools, 'asm8080.py'), os.path.join(HERE, 'tools', 'game.asm'), '-o', game)
         disks = [
-            ('ДОКУМЕНТЫ', [files['README.TXT'], os.path.join(kit, 'FM.HLP'), files['HELLO.TXT']]),
-            ('FM 1.0.7', [os.path.join(kit, n) for n in
+            ('ДОКУМЕНТЫ', [files['README.TXT'], os.path.join(kit, 'FM.HLP'), files['HELLO.TXT'], files['LINES.TXT']]),
+            ('FM 1.0.8', [os.path.join(kit, n) for n in
                              ('FM.COM', 'FM.OVL', 'FM.HLP', 'FM.MNU', 'FM.EXT', 'FM.ZGR')]),
-            ('ТЕКСТЫ', [files['LINES.TXT'], files['HELLO.TXT']]),
+            ('GAMES', [game]),
             ('ПУСТАЯ', []),
             ('СОФТ', soft),
         ]
@@ -107,6 +124,11 @@ def main():
             for p in ps:
                 run(mk, 'put', h, i, p)
             run(mk, 'label', h, i, label)
+        for i, m in MENUS.items():
+            for n, s in m.items():
+                p = os.path.join(tmp, '%d-%s' % (i, n))
+                open(p, 'wb').write(cpm_text(s))
+                run(mk, 'put', h, i, p, n)
     for n in sorted(os.listdir(OUT)):
         print('%-14s %9d' % (n, os.path.getsize(os.path.join(OUT, n))))
 
