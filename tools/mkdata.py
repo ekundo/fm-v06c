@@ -46,7 +46,7 @@ TEXTS = {
 переименовывать, смотреть и править файлы. Каждый заход на страницу
 начинается с чистых образов, так что испортить ничего нельзя.
 ''',
-    'LINES.TXT': ''.join('%3d. строка для просмотра и поиска, FM 1.0.8\n' % i for i in range(1, 121)),
+    'LINES.TXT': ''.join('%3d. строка для просмотра и поиска, FM 1.1.0\n' % i for i in range(1, 121)),
 }
 
 # меню дискет, на которые ссылаются примеры из FM.MNU поставки
@@ -114,7 +114,7 @@ def main():
         run(os.path.join(tools, 'asm8080.py'), os.path.join(HERE, 'tools', 'game.asm'), '-o', game)
         disks = [
             ('ДОКУМЕНТЫ', [files['README.TXT'], os.path.join(kit, 'FM.HLP'), files['HELLO.TXT'], files['LINES.TXT']]),
-            ('FM 1.0.8', [os.path.join(kit, n) for n in
+            ('FM 1.1.0', [os.path.join(kit, n) for n in
                              ('FM.COM', 'FM.OVL', 'FM.HLP', 'FM.MNU', 'FM.EXT', 'FM.ZGR')]),
             ('GAMES', [game]),
             ('ПУСТАЯ', []),
