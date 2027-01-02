@@ -88,7 +88,7 @@ export class Library {
     img.set(head, 0); img.set(sys.subarray(set[0] * 40960, (set[0] + 1) * 40960), 2 * SEC);
     this.ready = new Uint8Array(n + 1);
     this.names = [];
-    const koi = new TextDecoder('koi8-r');
+    const koi = new TextDecoder('koi8-r'), utf8 = new TextEncoder();
     for (let i = 1; i <= n; i++) {
       const o = this.at(i);
       img.set(m.subarray(p, p += CAT * SEC), o);
@@ -96,7 +96,10 @@ export class Library {
       const l = o + FILES * SEC;
       const label = img[l] === 0x48 && img[l + 1] === 0x44 ? koi.decode(img.subarray(l + 4, l + 36)).trim() : '';
       // .fdd карты - только системные дорожки: файлы ядро берёт с винчестера, когда ставит дискету в дисковод
-      const name = hex4(i) + (label ? '_' + label.replace(/[\/\\:*?"<>|]/g, '_') : '') + '.fdd';
+      // Ядро ищет дискету по месту в списке имён, а имена от 28 байт в него не берёт: длинную метку обрезать.
+      let stem = hex4(i) + (label ? '_' + label.replace(/[\/\\:*?"<>|]/g, '_') : '');
+      while (utf8.encode(stem).length > 23) stem = stem.slice(0, -1);
+      const name = stem + '.fdd';
       FS.writeFile('/sd/fdd/' + name, sys.subarray(set[i - 1] * 40960, (set[i - 1] + 1) * 40960));
       this.names.push(name);
     }
