@@ -12,7 +12,9 @@ const BLIT = localStorage.getItem('fm-blit') !== '0';
 const OSQ = new URLSearchParams(location.search).get('os');
 const RDS = OSQ === 'rds' || (OSQ !== 't72' && localStorage.getItem('fm-os') === 'rds');
 const OSNAME = RDS ? 'RDS' : 'T-72';
-const screen = $('screen'), ctx = screen.getContext('2d');
+const screen = $('screen'), view = screen.getContext('2d');
+// кадр ядра в его точках; на страницу его переносит show()
+const shot = document.createElement('canvas'), ctx = shot.getContext('2d');
 const statusEl = $('status');
 const say = (t) => { statusEl.textContent = t; };
 
@@ -79,6 +81,32 @@ function frame() {
   }
 }
 
+// Размер экрана - 1152x864 точек монитора или кратный: точка Вектора ровно 2x3, пропорции 4:3
+function layout() {
+  const d = window.devicePixelRatio || 1, c = $('screen').closest('.case'), page = document.documentElement.clientWidth;
+  const k = Math.floor(Math.min((page - 36) * d / 1152, window.innerHeight * d / 864)), w = 1152 * k / d;
+  const fluid = Math.min(912, page - 68);
+  c.classList.toggle('exact', w >= fluid * 0.75);      // намного меньше, чем влезает, - лучше сглаженный, но крупный
+  c.style.setProperty('--w', w + 'px');
+}
+// Не влез (или во весь экран) - точка Вектора занимает дробное число точек монитора, и при увеличении «в лоб»
+// одни столбцы и строки выходят толще других. Поэтому кадр сначала увеличивается в целое число раз, не меньше
+// нужного, а до размера холста сглаженно уменьшается: размывается только граница точек, не больше точки экрана
+const big = document.createElement('canvas'), bigx = big.getContext('2d');
+let vw = 0, vh = 0;
+function fit() {
+  const r = screen.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+  vw = Math.max(W, Math.round(r.width * d)); vh = Math.max(H, Math.round(r.height * d));
+}
+function show() {
+  ctx.putImageData(img, 0, 0);
+  if (screen.width !== vw || screen.height !== vh) { screen.width = vw; screen.height = vh; }
+  const bw = W * Math.ceil(vw / W), bh = H * Math.ceil(vh / H);
+  if (big.width !== bw || big.height !== bh) { big.width = bw; big.height = bh; }
+  bigx.imageSmoothingEnabled = false; bigx.drawImage(shot, 0, 0, bw, bh);
+  view.imageSmoothingEnabled = true; view.imageSmoothingQuality = 'high'; view.drawImage(big, 0, 0, vw, vh);
+}
+
 let last = 0, acc = 0, drawn = 0;
 // звук включен: кадры гонит он, в кольце держим 4-6 кадров (80-120 мс)
 const LOW = PER_FRAME * 4, HIGH = PER_FRAME * 6;
@@ -100,7 +128,7 @@ function loop(t) {
   last = t;
   if (frames !== drawn) {
     drawn = frames;
-    ctx.putImageData(img, 0, 0);
+    show();
     $('ruslat').classList.toggle('on', !!M._v_ruslat());
     screen.classList.toggle('mouse', !!M._v_mouse_enabled());
   }
@@ -226,7 +254,9 @@ async function boot() {
   await Promise.all([1, 5].map((i) => lib.fetch(i)));
   M.ccall('v_init', 'number', ['string', 'string', 'number'], ['/sd', '/combolite.settings', BLIT ? 1 : 0]);
   W = M._v_width(); H = M._v_height(); BORDER = M._v_border();
-  screen.width = W; screen.height = H;
+  shot.width = W; shot.height = H;
+  layout(); window.addEventListener('resize', layout);
+  new ResizeObserver(() => { fit(); show(); }).observe(screen);
   img = ctx.createImageData(W, H); pix = img.data;
   if (!M.ccall('v_attach_hdd', 'number', ['string'], ['/hdd.hdd'])) throw new Error('винчестер не подключился');
   M.ccall('v_attach_fdd', null, ['string', 'number'], ['/a.fdd', 0]);
@@ -259,13 +289,13 @@ const vkUp = buildKeyboard($('vkbd'), (code, down) => { if (running) M._v_key(KE
 $('kbd').onclick = (e) => { const k = $('vkbd'); k.hidden = !k.hidden; if (k.hidden) vkUp(); e.target.classList.toggle('on', !k.hidden);
   screen.focus({ preventScroll: true }); };
 $('vol').oninput = (e) => { volume = e.target.value / 100; if (node) node._gain.gain.value = volume; };
-$('shot').onclick = () => { const a = document.createElement('a'); a.download = 'fm-' + Date.now() + '.png'; a.href = screen.toDataURL(); a.click(); };
+$('shot').onclick = () => { const a = document.createElement('a'); a.download = 'fm-' + Date.now() + '.png'; a.href = shot.toDataURL(); a.click(); };
 $('build').textContent = BUILD;
 for (const a of document.querySelectorAll('a.issue')) a.href += '?body=' + encodeURIComponent('Сборка сайта: ' + BUILD + '\nСистема: ' + OSNAME + '\nБраузер: ' + navigator.userAgent + '\n\nЧто случилось:\n\nКак повторить:\n');
 
 boot().catch((e) => { say('Ошибка: ' + e.message); console.error(e); });
 // отладка: кадры без часов страницы, текущий кадр, память
-window.fmStep = (n) => { for (let i = 0; i < n; i++) frame(); ctx.putImageData(img, 0, 0); return frames; };
+window.fmStep = (n) => { for (let i = 0; i < n; i++) frame(); show(); return frames; };
 window.fmPC = () => M._v_pc();
 window.fmPeek = (a) => M._v_peek(a);
 window.fmDebug = () => ({ frames, running, paused, audio: actx && actx.state, queued, vga: M && M._v_vga_mode(), mouse: M && M._v_mouse_enabled() });
