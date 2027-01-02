@@ -20,7 +20,7 @@ const CODES = [
   ['ControlLeft', L('F'), L('Y'), L('W'), L('A'), L('P'), L('R'), L('O'), L('L'), L('D'), L('V'), 'Backslash', 'Period'],
   ['ShiftLeft', L('Q'), 'Backquote', L('S'), L('M'), L('I'), L('T'), L('X'), L('B'), 'Minus', 'Comma', 'Enter'],
   ['F6', 'Tab', 'Space', 'AltLeft', 'Backspace']];
-// ВВОД и БЛК+СБР страница ядру не отдает: сброс - кнопка СБР над экраном (чистые образы)
+// ВВОД, БЛК и СБР здесь не нажимаются: сброс машины - F11 и F12, заново с чистых образов - кнопка СБР над экраном
 const NUMCODES = [[null, null, null], ['F1', 'F2', 'F3'], ['F4', 'F5', 'Escape'], ['Home', 'ArrowUp', 'End'],
   ['ArrowLeft', 'ArrowDown', 'ArrowRight']];
 const LONG = [300, 311, 400, 401, 403, 404];
@@ -39,7 +39,7 @@ export function buildKeyboard(root, press, onUse) {
     b.className = 'vk' + (LONG.includes(id) ? ' long brown' : '') + (GREEN.includes(id) ? ' green' : '')
       + (MUSTARD.includes(id) ? ' mustard' : '') + (id === 402 ? ' space' : '');
     b.innerHTML = '<span>' + (top === '___' ? '' : top) + '</span><span>' + (bot === '___' ? '' : bot) + '</span>';
-    if (!code) { b.disabled = true; b.title = 'Сброс - кнопка СБР над экраном'; return b; }
+    if (!code) { b.disabled = true; b.title = 'F11 - ВВОД+БЛК, F12 - БЛК+СБР'; return b; }
     els[code] = b;
     b.addEventListener('pointerdown', (e) => {
       e.preventDefault();

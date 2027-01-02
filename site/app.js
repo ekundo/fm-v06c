@@ -280,7 +280,7 @@ $('full').onclick = async () => {
   const req = box.requestFullscreen || box.webkitRequestFullscreen;
   if (!req) { box.classList.toggle('pseudo-full'); screen.focus({ preventScroll: true }); return; }
   try { await req.call(box); } catch (e) { box.classList.toggle('pseudo-full'); return; }
-  try { await navigator.keyboard.lock(['Escape']); } catch (e) { /* Safari, Firefox: Esc выходит из полного экрана, есть кнопка АР2 */ }
+  try { await navigator.keyboard.lock(['Escape', 'F11']); } catch (e) { /* Safari, Firefox: Esc выходит из полного экрана, есть кнопка АР2 */ }
   screen.focus({ preventScroll: true });
 };
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) try { navigator.keyboard.unlock(); } catch (e) {} });

@@ -12,5 +12,5 @@ export const KEYMAP = {
 };
 for (let i = 0; i < 10; i++) KEYMAP['Digit' + i] = 48 + i;
 for (let i = 0; i < 26; i++) KEYMAP['Key' + String.fromCharCode(65 + i)] = 65 + i;
-// F1-F5 = Ф1-Ф5, F6 = РУС/ЛАТ. F11 и F12 ядро понимает как ВВОД и БЛК+СБР: их не отдаём, есть кнопка СБР
-for (let i = 1; i <= 8; i++) KEYMAP['F' + i] = K + 27 + i;
+// F1-F5 = Ф1-Ф5, F6 = РУС/ЛАТ, F11 = ВВОД+БЛК, F12 = БЛК+СБР
+for (const i of [1, 2, 3, 4, 5, 6, 7, 8, 11, 12]) KEYMAP['F' + i] = K + 27 + i;
