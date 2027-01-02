@@ -2,6 +2,7 @@
 // винчестер, плата ComboLite rev5 (блиттер, виртуальный дисковод), мышь KTSerg
 import { KEYMAP } from './keys.js';
 import { buildKeyboard } from './vkbd.js';
+import { Library } from './lib.js';
 
 const BUILD = document.documentElement.dataset.build || 'dev';
 const $ = (id) => document.getElementById(id);
@@ -30,24 +31,7 @@ function put(bytes) {
   const p = M._malloc(bytes.length); M.HEAPU8.set(bytes, p); return p;
 }
 
-// ---- карта платы ComboLite: fdd/NNNN_Метка.fdd из дискет винчестера (как stand/check.py mksd в FM):
-// служебные дорожки с дискеты A:, дальше 156 дорожек дискеты винчестера ----
-const SPD = 0x622, LABSEC = 1568;
-function hddDisks(hdd, sysTracks) {
-  const n = hdd[0x84] | hdd[0x85] << 8, out = [];
-  const koi = new TextDecoder('koi8-r');
-  for (let i = 1; i <= n; i++) {
-    const o = (2 + (i - 1) * SPD + 80) * 512;
-    const ls = o + LABSEC * 512;
-    let label = '';
-    if (String.fromCharCode(...hdd.subarray(ls, ls + 4)) === 'HDLB') label = koi.decode(hdd.subarray(ls + 4, ls + 36)).trim();
-    const name = String(i).padStart(4, '0') + (label ? '_' + label.replace(/[\/\\:*?"<>|]/g, '_') : '') + '.fdd';
-    const img = new Uint8Array(sysTracks.length + 156 * 5120);
-    img.set(sysTracks, 0); img.set(hdd.subarray(o, o + 156 * 5120), sysTracks.length);
-    out.push({ name, img });
-  }
-  return out;
-}
+let lib;       // винчестер: библиотека дискет, подгружается по мере обращений (lib.js)
 
 // ---- звук: AudioWorklet с кольцом; кадры эмулятора гонит заполнение кольца ----
 let actx = null, node = null, queued = 0, sent = 0, volume = 1, audioAlive = 0;
@@ -195,7 +179,7 @@ function download(name, bytes) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 10000);
 }
-function getImage(which) {
+async function getImage(which) {
   if (which === 'c' || which === 'd') {
     const n = 0x40000, p = M._malloc(n);
     M._v_get_edd(p, which === 'c' ? 0 : 1);
@@ -205,10 +189,15 @@ function getImage(which) {
   M._v_flush();
   if (which === 'a') return ['fm-a.fdd', M.FS.readFile('/a.fdd')];
   if (which === 'b') return ['fm-b.fdd', M.FS.readFile('/b.fdd')];
+  await lib.all((n) => say('Винчестер: дискет загружено ' + n + '…'));
+  say('');
   return ['fm-hdd.hdd', M.FS.readFile('/hdd.hdd')];
 }
 for (const a of document.querySelectorAll('a[data-img]')) {
-  a.onclick = (e) => { e.preventDefault(); if (running) download(...getImage(a.dataset.img)); };
+  a.onclick = async (e) => {
+    e.preventDefault();
+    if (running) try { download(...await getImage(a.dataset.img)); } catch (x) { say('Ошибка: ' + x.message); }
+  };
 }
 
 // ---- запуск ----
@@ -218,20 +207,23 @@ async function boot() {
   M = await V06X({ locateFile: (f) => f + '?v=' + BUILD, print: (t) => console.debug(t), printErr: (t) => console.debug(t) });
   say('Загрузка образов дисков…');
   const q = '?v=' + BUILD;
-  const [rom, c, d, a, b, hdd] = await Promise.all([
+  const [rom, c, d, a, b, meta] = await Promise.all([
     fetchBytes((RDS ? 'data/os-rds.rom' : 'data/os-t72hx.rom') + q, 'Система'),
     fetchBytes((RDS ? 'data/c-rds.edd' : 'data/c.edd') + q, 'Квазидиск C:'),
     fetchBytes('data/d.edd' + q, 'Квазидиск D:'),
     fetchBytes((RDS ? 'data/a-rds.fdd' : 'data/a.fdd') + q, 'Дискета A:'),
     fetchBytes('data/b.fdd' + q, 'Дискета B:'),
-    fetchBytes('data/hdd.hdd' + q, 'Винчестер'),
+    fetchBytes('data/lib/meta.bin' + q, 'Винчестер'),
   ]);
   M.FS.writeFile('/a.fdd', a);
   M.FS.writeFile('/b.fdd', b);
-  M.FS.writeFile('/hdd.hdd', hdd);
   // карта платы до v_init: список образов плата читает при включении
   M.FS.mkdirTree('/sd/fdd');
-  for (const f of hddDisks(hdd, a.subarray(0, 8 * 5120))) M.FS.writeFile('/sd/fdd/' + f.name, f.img);
+  lib = new Library(M.FS, 'data/lib/', q, meta);
+  lib.onerror = (e) => say('Винчестер: ' + e.message);
+  lib.mount('/hdd.hdd');
+  // дискеты, которые T-72 ставит на A: и B: при старте
+  await Promise.all([1, 5].map((i) => lib.fetch(i)));
   M.ccall('v_init', 'number', ['string', 'string', 'number'], ['/sd', '/combolite.settings', BLIT ? 1 : 0]);
   W = M._v_width(); H = M._v_height(); BORDER = M._v_border();
   screen.width = W; screen.height = H;
@@ -281,3 +273,4 @@ window.fmKey = (code, down) => M._v_key(KEYMAP[code], down ? 1 : 0);
 window.fmMouse = (x, y, b) => M._v_mouse(x, y, b, 0, 1);
 window.fmImage = (w) => getImage(w);
 window.fmMb = () => mb;
+window.fmLib = () => lib;
